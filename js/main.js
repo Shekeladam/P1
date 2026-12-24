@@ -598,21 +598,25 @@ const upcoming = fixtureRows
   .sort((a, b) => new Date(a.dataset.date) - new Date(b.dataset.date));
 const nextRow = upcoming[0];
 
-fixtureRows.forEach((row) => {
-  const resultCell = row.querySelector(".fx-result");
-  const rowDate = new Date(row.dataset.date);
+function renderFixtureResults() {
+  fixtureRows.forEach((row) => {
+    const resultCell = row.querySelector(".fx-result");
+    const rowDate = new Date(row.dataset.date);
 
-  if (row === nextRow) {
-    row.classList.add("is-next");
-    resultCell.innerHTML = '<span class="badge">Next match</span>';
-  } else if (rowDate < today) {
-    const outcome = row.dataset.outcome;
-    resultCell.textContent = `${outcomeLabels[outcome]} ${row.dataset.score}`;
-    resultCell.classList.add(`result-${outcome}`);
-  } else {
-    resultCell.textContent = "—";
-  }
-});
+    if (row === nextRow) {
+      row.classList.add("is-next");
+      resultCell.innerHTML = '<span class="badge">Next match</span>';
+    } else if (rowDate < today) {
+      const outcome = row.dataset.outcome;
+      resultCell.classList.remove("result-win", "result-draw", "result-loss");
+      resultCell.textContent = `${outcomeLabels[outcome]} ${row.dataset.score}`;
+      resultCell.classList.add(`result-${outcome}`);
+    } else {
+      resultCell.textContent = "—";
+    }
+  });
+}
+renderFixtureResults();
 
 if (nextRow) {
   const scrollBox = nextRow.closest(".table-scroll--fixtures");
@@ -724,10 +728,9 @@ renderStandings();
 // wait every time. Checked on every load (like aging) so it catches up
 // whenever you return, rather than needing the page to stay open.
 function sellWaitMs(player) {
-  return 60 * 1000; // TEMPORARY: 1 minute (normally 10-30 hours, see below)
-  // const rng = seededRandom(`sellwait|${player.id}|${player.listedAt}`);
-  // const hours = 10 + rng() * 20; // 10-30 hours
-  // return hours * 60 * 60 * 1000;
+  const rng = seededRandom(`sellwait|${player.id}|${player.listedAt}`);
+  const hours = 10 + rng() * 20; // 10-30 hours
+  return hours * 60 * 60 * 1000;
 }
 
 function generateOfferAmount(player) {
@@ -1292,6 +1295,7 @@ function applyRemoteGameState(state) {
   if (state.ageCheckedAt) localStorage.setItem(AGE_CHECKED_KEY, state.ageCheckedAt);
   if (state.injuriesProcessedThrough) localStorage.setItem(INJURIES_KEY, state.injuriesProcessedThrough);
 
+  renderFixtureResults();
   renderRoster();
   renderShortlist();
   renderBudget();
